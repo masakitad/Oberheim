@@ -224,6 +224,8 @@ public:
         for (auto& v : voices) v.killNote();
         sustained.fill (false);
         sustainPedalDown = false;
+        decimA.reset();          // or their history leaks a click into the delay
+        decimB.reset();
         delay.reset();
         reverb.reset();
         granular.reset();
@@ -458,11 +460,9 @@ private:
 
     void noteOff (int midiNote)
     {
-        if (static_cast<int> (params[P_poly_mode]) == 4)   // Mono: only voice 0 plays
-        {
-            if (voices[0].getMidiNote() == midiNote) voices[0].stopNote();
-            return;
-        }
+        // Every mode releases all matching voices. (The native processor only
+        // checks voice 0 in Mono, which strands notes that were started in
+        // another mode and are still held when the mode switches to Mono.)
         for (auto& v : voices)
             if (v.getMidiNote() == midiNote) v.stopNote();
     }

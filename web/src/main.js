@@ -8,7 +8,8 @@ import { el, knobUnit, choiceUnit, toggleUnit, waveUnit, selectFor, lineButton }
 import { createFactoryBank, normaliseBank, bankToXml, bankFromXml,
          NUM_BANKS, PATCHES_PER_BANK } from './bank.js';
 
-const STORAGE_KEY = 'ob8web.session.v1';
+const SESSION_KEY = 'ob8web.session.v1';
+const BANK_KEY = 'ob8web.bank.v1';
 
 // ---- Session state -----------------------------------------------------------
 const store = new ParamStore();
@@ -20,16 +21,24 @@ const session = {
     octave: 3,
 };
 
-function restoreSession() {
-    let saved;
+/*  Stored under two keys so that tabs do not clobber each other's patches:
+    the session (panel state, written on every tweak) and the bank (written
+    only by STORE / LOAD BANK, and synced between tabs via 'storage' events). */
+function readStored(key) {
     try {
-        saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+        const value = JSON.parse(localStorage.getItem(key) ?? 'null');
+        return value && typeof value === 'object' ? value : null;
     } catch {
-        return;                   // storage blocked or corrupt: start fresh
+        return null;              // storage blocked or corrupt: start fresh
     }
-    if (! saved || typeof saved !== 'object') return;
+}
 
-    if (saved.bank) session.bank = normaliseBank(saved.bank);
+function restoreSession() {
+    const savedBank = readStored(BANK_KEY);
+    if (savedBank) session.bank = normaliseBank(savedBank);
+
+    const saved = readStored(SESSION_KEY);
+    if (! saved) return;
     const int = (v, lo, hi, fallback) =>
         Number.isInteger(v) && v >= lo && v <= hi ? v : fallback;
     session.currentBank = int(saved.currentBank, 0, NUM_BANKS - 1, session.currentBank);
@@ -40,24 +49,50 @@ function restoreSession() {
         store.loadPatch(saved.params, []);
 }
 
+function writeSession() {
+    clearTimeout(saveTimer);
+    saveTimer = 0;
+    try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify({
+            params: store.snapshot(),
+            currentBank: session.currentBank,
+            currentProgram: session.currentProgram,
+            patchName: session.patchName,
+            octave: session.octave,
+        }));
+    } catch {
+        // Private mode / quota: the synth still works, it just won't remember.
+    }
+}
+
+/* Debounced: knob drags fire many changes a second. */
 let saveTimer = 0;
 function saveSession() {
     clearTimeout(saveTimer);
-    saveTimer = setTimeout(() => {
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                params: store.snapshot(),
-                bank: session.bank,
-                currentBank: session.currentBank,
-                currentProgram: session.currentProgram,
-                patchName: session.patchName,
-                octave: session.octave,
-            }));
-        } catch {
-            // Private mode / quota: the synth still works, it just won't remember.
-        }
-    }, 300);
+    saveTimer = setTimeout(writeSession, 300);
 }
+
+/* Written at once; returns false if the browser refused to store it. */
+function saveBank() {
+    try {
+        localStorage.setItem(BANK_KEY, JSON.stringify(session.bank));
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+// Do not lose the last tweak when the page is closed inside the debounce.
+window.addEventListener('pagehide', () => { if (saveTimer) writeSession(); });
+
+// Another tab stored a patch or loaded a bank: adopt it.
+window.addEventListener('storage', (e) => {
+    if (e.key !== BANK_KEY || ! e.newValue) return;
+    const bank = readStored(BANK_KEY);
+    if (! bank) return;
+    session.bank = normaliseBank(bank);
+    refreshBankUi();
+});
 
 restoreSession();
 store.subscribe(saveSession);
@@ -214,7 +249,9 @@ function storePatch() {
     nameInput.value = name;
     refreshBankUi();
     saveSession();
-    flashStatus(`stored to ${session.currentBank + 1}-${session.currentProgram + 1}`);
+    const where = `${session.currentBank + 1}-${session.currentProgram + 1}`;
+    flashStatus(saveBank() ? `stored to ${where}`
+                           : `stored to ${where} for this visit only (browser storage unavailable)`);
 }
 
 function recallPatch() {
@@ -244,8 +281,8 @@ async function loadBankFile(file) {
         return;
     }
     refreshBankUi();
-    saveSession();
-    flashStatus(`loaded ${file.name}`);
+    flashStatus(saveBank() ? `loaded ${file.name}`
+                           : `loaded ${file.name} for this visit only (browser storage unavailable)`);
 }
 
 bankSelect.addEventListener('change', () => {
@@ -359,7 +396,8 @@ refreshBankUi();
 
 // Browsers require a gesture before audio may start (and may re-suspend it
 // later), so every gesture nudges the engine; start() is a no-op once running.
-for (const type of ['pointerdown', 'keydown'])
+// Touch only counts as a gesture when the finger lifts, hence pointerup/click.
+for (const type of ['pointerdown', 'pointerup', 'click', 'keydown'])
     window.addEventListener(type, () => engine.start(), { capture: true });
 
 // Debug / scripting handle (also used by the browser test).

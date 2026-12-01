@@ -1,5 +1,6 @@
 // Web MIDI input. Mirrors OB8Processor::handleMidiEvent: notes, pitch bend,
-// aftertouch and CC 1 / 7 / 11 / 64 / 71-77 / 120 / 123.
+// aftertouch and CC 1 / 7 / 11 / 64 / 71-77 / 120 / 123. (One difference:
+// CC 120 silences immediately here; the native build treats it like CC 123.)
 import { paramById, fromNorm } from './store.js';
 
 // CCs that drive a panel parameter across its full range.
@@ -84,8 +85,11 @@ export class MidiInput {
             case 7:  store.set('master_gain', -24 + n * 30); break;
             case 11: engine.raiseAftertouch(n); break;
             case 64: engine.sustain(value >= 64); break;
-            case 120:
-            case 123:
+            case 120:                       // All Sound Off: cut tails too
+                engine.panic();
+                keyboard.clearLights();
+                break;
+            case 123:                       // All Notes Off: normal release
                 engine.allNotesOff();
                 keyboard.clearLights();
                 break;

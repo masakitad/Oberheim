@@ -91,7 +91,13 @@ public:
         if (inf && stage == Stage::Release)
             coef = 0.0;
         else if (! inf && stage == Stage::Release)
-            coef = ninetyNineCoef (rTime);
+        {
+            // A release frozen by noteOff() has target == value; point it
+            // back at zero or the voice would keep ringing after the switch
+            // is turned off.
+            target = 0.0;
+            coef   = ninetyNineCoef (rTime);
+        }
     }
 
     void noteOn() noexcept

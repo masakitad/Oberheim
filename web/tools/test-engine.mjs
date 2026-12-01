@@ -64,6 +64,41 @@ for (const preset of FACTORY_PRESETS) {
     check(x.ob8_active_voices() === 0, 'voices still active after release');
 }
 
+// Turning REL ∞ off must let voices frozen by it decay (patch recall relies on it).
+{
+    const x = createEngine();
+    loadPreset(x, { values: { amp_release_inf: 1 } });
+    x.ob8_note_on(60, 0.8);
+    render(x, 0.5);
+    x.ob8_note_off(60);
+    check(render(x, 2).rms > 1e-3, 'REL ∞ did not sustain the released note');
+    x.ob8_set_param(PARAMS.findIndex((p) => p.id === 'amp_release_inf'), 0);
+    render(x, 12);
+    check(x.ob8_active_voices() === 0, 'voice kept ringing after REL ∞ was switched off');
+}
+
+// A chord held while the mode changes to Mono must still release.
+{
+    const x = createEngine();
+    loadPreset(x, { values: {} });
+    for (const n of [48, 55, 60]) x.ob8_note_on(n, 0.8);
+    render(x, 0.2);
+    x.ob8_set_param(PARAMS.findIndex((p) => p.id === 'poly_mode'), 4);
+    for (const n of [48, 55, 60]) x.ob8_note_off(n);
+    render(x, 12);
+    check(x.ob8_active_voices() === 0, 'notes stuck after switching to Mono');
+}
+
+// PANIC silences everything, including the FX tails.
+{
+    const x = createEngine();
+    loadPreset(x, { values: { reverb_mix: 0.5 } });
+    for (const n of [48, 55, 60]) x.ob8_note_on(n, 1);
+    render(x, 0.5);
+    x.ob8_panic();
+    check(render(x, 1).peak < 1e-6, 'sound after PANIC');
+}
+
 // Worst case for CPU: unison (all 8 voices) with every FX mixed in.
 {
     const x = createEngine();

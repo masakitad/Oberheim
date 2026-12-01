@@ -86,4 +86,6 @@ Emscripten は不要 (clang の `wasm32-wasi` ターゲット + wasm-ld を直�
 - **デノーマル**: wasm には FTZ が無いため、FX 入力に ±1e-18 のバイアスを足している。
 - **パッチ読み込み**: RECALL 時にマクロ (TONE/MOTION/SPACE) は連動先を上書きしない。
   `view_mode` もリコールで変えない。
+- **CC 120 (All Sound Off)**: Web 版は即時消音 (PANIC 相当)。ネイティブ版は CC 123 と同じ通常リリース。
+- **Mono の noteOff**: Web 版は全ボイスを照合する (和音を押さえたまま Mono に切り替えても残らない)。
 - **ポリアフタータッチ**: ネイティブ同様チャンネルアフタータッチ値を引き上げるだけ。
