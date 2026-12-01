@@ -75,16 +75,6 @@ button { cursor: pointer; }
     mix-blend-mode: multiply;
 }
 .paper-vignette { background: radial-gradient(ellipse at center, transparent 55%, rgba(60, 35, 12, 0.18) 100%); }
-.paper-draft {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0.05;
-    transform: rotate(-18deg);
-    font: 700 220px var(--font-display);
-    letter-spacing: 0.04em;
-    user-select: none;
-}
 .crosshair {
     position: absolute;
     width: 20px;
@@ -448,6 +438,5 @@ input.field { background-image: none; padding-right: 8px; cursor: text; }
     .kbd-keys { height: 110px; }
     .macros { padding: 28px 16px; }
     .hint { padding: 0 16px; }
-    .paper-draft { font-size: 110px; }
     :root { --unit-w: 50px; --row-gap: 14px; }
 }
