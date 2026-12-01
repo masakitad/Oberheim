@@ -1,0 +1,53 @@
+# Publishes the web version (web/) to GitHub Pages.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions". Until that is selected the configure-pages step fails.
+#
+# web/ is served as-is: ob8.wasm and the generated parameter tables are
+# committed (see web/build.sh), so there is no build step here.
+name: Deploy web version to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Let an in-flight deployment finish; queue only the newest one behind it.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      # Refuse to publish an engine that is silent, unstable or out of sync
+      # with the committed parameter table.
+      - name: Smoke-test ob8.wasm
+        run: node web/tools/test-engine.mjs
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
