@@ -69,13 +69,15 @@ export class AudioEngine {
         this.node.onprocessorerror = () => this.onState('error', 'audio processor crashed');
         this.node.connect(this.context.destination);
 
-        for (const message of this.pending) this.node.port.postMessage(message);
-        this.pending = [];
         this.reportState();
     }
 
     reportState() {
         if (! this.node) return;
+        if (this.running) {
+            for (const message of this.pending) this.node.port.postMessage(message);
+            this.pending = [];
+        }
         this.onState(this.context.state === 'running' ? 'running' : 'suspended',
                      this.context.sampleRate);
     }
@@ -83,8 +85,9 @@ export class AudioEngine {
     async toggle() {
         if (! this.context) return this.start();
         if (this.context.state === 'running') {
-            this.paused = true;
             this.panic();
+            this.paused = true;
+            this.pending = [];
             await this.context.suspend();
         } else {
             this.paused = false;
@@ -93,14 +96,15 @@ export class AudioEngine {
     }
 
     /*  Parameters always go through (the engine must stay in sync even while
-        suspended). Performance messages are queued while the engine boots and
-        dropped when audio is off, so nothing plays late or gets stuck. */
+        suspended). Performance messages are held while the engine boots or a
+        resume is in flight -- so the note that woke it still sounds and its
+        note-off is not lost -- and dropped once the user has paused audio. */
     post(message) {
         if (message[0] === 'param') {
             this.node?.port.postMessage(message);
-        } else if (this.node) {
-            if (this.running) this.node.port.postMessage(message);
-        } else if (this.context) {
+        } else if (this.node && this.running) {
+            this.node.port.postMessage(message);
+        } else if (this.context && ! this.paused && this.pending.length < 256) {
             this.pending.push(message);
         }
     }

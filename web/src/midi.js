@@ -87,11 +87,11 @@ export class MidiInput {
             case 64: engine.sustain(value >= 64); break;
             case 120:                       // All Sound Off: cut tails too
                 engine.panic();
-                keyboard.clearLights();
+                this.keyboard.clearLights();
                 break;
             case 123:                       // All Notes Off: normal release
                 engine.allNotesOff();
-                keyboard.clearLights();
+                this.keyboard.clearLights();
                 break;
         }
     }
