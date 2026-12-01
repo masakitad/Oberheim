@@ -18,6 +18,16 @@ python3 -m http.server 8000     # → http://localhost:8000/
 AudioWorklet は secure context 限定のため、公開時は HTTPS (localhost は例外) が必要。
 静的ホスティング (GitHub Pages / Cloudflare Pages など) にそのまま置ける。
 
+## 公開
+
+`main` の `web/` が変わると `.github/workflows/pages.yml` が GitHub Pages に
+デプロイする (手動実行は Actions タブの "Run workflow")。公開 URL:
+
+<https://masakitad.github.io/Oberheim/>
+
+初回だけリポジトリの Settings → Pages → Build and deployment → Source を
+**GitHub Actions** にする必要がある。
+
 ## 機能
 
 - 8 ボイス、4x オーバーサンプリング、Poly / Unison / Split / Double / Mono
