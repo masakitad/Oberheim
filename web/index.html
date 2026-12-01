@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HAIRLINE-VIII — OB-8 Native (Web)</title>
+<meta name="description" content="Eight-voice polyphonic analog-modelling synthesizer in the browser: the OB-8 Native DSP engine compiled to WebAssembly.">
+<meta name="theme-color" content="#786646">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="desk">
+  <div class="sheet" id="sheet" data-view="full">
+    <div class="paper" aria-hidden="true">
+      <div class="paper-stains"></div>
+      <div class="paper-fibre"></div>
+      <div class="paper-grain"></div>
+      <div class="paper-vignette"></div>
+      <div class="paper-draft">DRAFT</div>
+      <i class="crosshair tl"></i><i class="crosshair tr"></i>
+    </div>
+    <noscript>This synthesizer needs JavaScript, WebAssembly and AudioWorklet.</noscript>
+  </div>
+  <p class="hint">
+    Play with the mouse, touch, a MIDI keyboard, or the computer keys
+    <kbd>A</kbd>–<kbd>K</kbd> / <kbd>W</kbd>–<kbd>U</kbd> (<kbd>Z</kbd> <kbd>X</kbd> change octave).
+    Drag a knob to turn it, hold <kbd>Shift</kbd> for fine steps, double-click to reset.
+  </p>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

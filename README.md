@@ -264,3 +264,15 @@ This is a clean-room emulation referencing public-domain DSP techniques.
 "Oberheim" and "OB-8" are trademarks of their respective owners; this
 project is not affiliated with or endorsed by Oberheim Electronics or
 its successors.
+
+---
+
+## Web 版
+
+ブラウザで動く版が `web/` にある。ネイティブ版と同じ `Source/DSP/` を WebAssembly に
+コンパイルして AudioWorklet で鳴らす構成で、ビルド済み成果物をコミットしてあるため
+`web/` を静的配信するだけで動く。詳細は [`web/README.md`](web/README.md)。
+
+```sh
+cd web && python3 -m http.server 8000   # → http://localhost:8000/
+```

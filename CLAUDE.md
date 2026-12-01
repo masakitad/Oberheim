@@ -235,6 +235,18 @@ if (! ampEnv.isActive()) { active = false; currentMidiNote = -1; }
 
 ---
 
+## Web 版 (`web/`)
+
+`Source/DSP/*.h` をそのまま wasm にコンパイルして AudioWorklet で鳴らす (`web/README.md` 参照)。
+
+- **DSP / パラメータ / プリセットを変えたら `web/build.sh` を回して生成物もコミット**。`ob8.wasm`、`web/src/params.gen.js`、`web/engine/gen/params_gen.h` は `Source/` から生成される。忘れると Web 版だけ古い音のまま残る
+- `web/tools/gen-params.mjs` は `Parameters.cpp` の `layout.add (mkF/mkC/mkB (...))` を **1 行 1 パラメータ** の正規表現でパースする。書式を崩す (複数行に折る等) と生成が失敗する (黙って欠落はしない)
+- `Source/DSP/` のヘッダに JUCE 依存を足さない。足すなら `web/engine/shim/` にスタブが要る
+- `web/engine/ob8_engine.cpp` は `OB8Processor` (noteOn / voice stealing / snapshotParams / FX チェーン) の手書きポート。**Processor 側のロジックを変えたらこちらも合わせる**
+- 検証: `node web/tools/test-engine.mjs` (全プリセットのオフラインレンダ)
+
+---
+
 ## デバッグの当たりどころ
 
 - **音が出ない**: voice allocation の問題、または amp env が released になっている。`Voice::isActive()` をログ。
