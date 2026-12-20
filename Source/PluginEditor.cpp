@@ -948,8 +948,9 @@ void OB8Editor::resized()
     auto patchSectionBounds = row3;
     sections[12].bounds = patchSectionBounds;
 
-    auto patchArea = patchSectionBounds.reduced (8, 24);
-    auto labelRow = patchArea.removeFromTop (16);
+    auto patchArea = patchSectionBounds.reduced (8, 6);
+    patchArea.removeFromTop (16); // clear section title strip
+    auto labelRow = patchArea.removeFromTop (15);
     bankLabel    .setBounds (labelRow.removeFromLeft (60));
     programLabel .setBounds (labelRow.removeFromLeft (140));
     patchNameLabel.setBounds (labelRow);
@@ -959,15 +960,16 @@ void OB8Editor::resized()
     programCombo .setBounds (comboRow.removeFromLeft (140).reduced (1));
     patchNameEdit.setBounds (comboRow.reduced (1));
 
-    patchArea.removeFromTop (8);
+    patchArea.removeFromTop (6);
 
-    auto btnRow1 = patchArea.removeFromTop (28);
+    const int btnRowH = juce::jmin (28, juce::jmax (18, (patchArea.getHeight() - 4) / 2));
+    auto btnRow1 = patchArea.removeFromTop (btnRowH);
     storeBtn .setBounds (btnRow1.removeFromLeft (btnRow1.getWidth() / 2).reduced (2));
     recallBtn.setBounds (btnRow1.reduced (2));
 
     patchArea.removeFromTop (4);
 
-    auto btnRow2 = patchArea.removeFromTop (28);
+    auto btnRow2 = patchArea.removeFromTop (btnRowH);
     saveBankBtn.setBounds (btnRow2.removeFromLeft (btnRow2.getWidth() / 2).reduced (2));
     loadBankBtn.setBounds (btnRow2.reduced (2));
 
