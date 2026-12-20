@@ -130,6 +130,19 @@ for (const preset of FACTORY_PRESETS) {
     check(hot.held.rms > 1e-3, 'ToTape9 produced silence');
     check(hot.held.peak <= 0.95, 'ToTape9 ClipOnly3 failed to bound hot output');
     check(hot.tail.peak < 1e-3, 'ToTape9 tail did not decay to silence');
+
+    // Bypassing mid-note, waiting for silence, and re-enabling must not leak stale tape audio.
+    const x = createEngine();
+    loadPreset(x, { values: { tape_enable: 1, tape_flutter: 0.9, tape_head_bump: 0.8 } });
+    x.ob8_note_on(60, 1);
+    render(x, 0.5);
+    const tapeIdx = PARAMS.findIndex((p) => p.id === 'tape_enable');
+    x.ob8_set_param(tapeIdx, 0);
+    x.ob8_note_off(60);
+    render(x, 6);
+    x.ob8_set_param(tapeIdx, 1);
+    const reenabled = render(x, 0.5);
+    check(reenabled.peak < 1e-5, `ToTape9 leaked stale audio on re-enable (${reenabled.peak})`);
 }
 
 console.log(failures === 0 ? 'OK' : `${failures} check(s) failed`);

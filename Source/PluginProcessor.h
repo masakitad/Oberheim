@@ -103,6 +103,7 @@ private:
     dsp::FDNReverb     reverb;
     dsp::GranularDelay granular;
     dsp::ToTape9       tape;
+    bool               tapeWasEnabled = false;
 
     // Simple-view macro-to-parameter bridge. Constructed after apvts.
     MacroBridge macros { apvts };

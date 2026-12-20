@@ -177,6 +177,7 @@ public:
         reverb.prepare   (sampleRate);
         granular.prepare (sampleRate, 4.0);
         tape.prepare     (sampleRate);
+        tapeWasEnabled = false;
 
         // 4x -> 2x: the audio band is far below the fold-over point, so a
         // short filter is enough. 2x -> 1x does the steep work.
@@ -232,6 +233,7 @@ public:
         reverb.reset();
         granular.reset();
         tape.reset();
+        tapeWasEnabled = false;
     }
 
     void setPitchBend (float normalised) noexcept      // -1 .. +1
@@ -526,6 +528,9 @@ private:
         const double granMix = params[P_granular_mix];
 
         const bool tapeOn = params[P_tape_enable] > 0.5f;
+        if (tapeOn && ! tapeWasEnabled)
+            tape.reset();
+        tapeWasEnabled = tapeOn;
         if (tapeOn)
         {
             tape.setParameters (params[P_tape_input],
@@ -589,6 +594,7 @@ private:
     ob8::dsp::FDNReverb     reverb;
     ob8::dsp::GranularDelay granular;
     ob8::dsp::ToTape9       tape;
+    bool                    tapeWasEnabled = false;
 
     std::vector<float> mixBuffer;
     std::vector<float> lfoBuffer;

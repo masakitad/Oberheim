@@ -110,6 +110,7 @@ void OB8Processor::prepareToPlay (double sampleRate, int samplesPerBlock)
     reverb.prepare   (sampleRate);
     granular.prepare (sampleRate, 4.0);
     tape.prepare     (sampleRate);
+    tapeWasEnabled = false;
 
     const int osBlock = samplesPerBlock * (1 << oversampleFactor);
     mixBuffer.setSize        (1, osBlock, false, true, true);
@@ -124,6 +125,7 @@ void OB8Processor::releaseResources()
     if (oversampler) oversampler->reset();
     for (auto& v : voices) v.reset();
     tape.reset();
+    tapeWasEnabled = false;
 }
 
 bool OB8Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -568,6 +570,9 @@ void OB8Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         const double granMixV  = get (ParamID::granularMix);
 
         const bool tapeOn = get (ParamID::tapeEnable) > 0.5f;
+        if (tapeOn && ! tapeWasEnabled)
+            tape.reset();
+        tapeWasEnabled = tapeOn;
         if (tapeOn)
         {
             tape.setParameters (get (ParamID::tapeInput),
