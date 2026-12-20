@@ -21,6 +21,7 @@
 #include "DSP/Delay.h"
 #include "DSP/Reverb.h"
 #include "DSP/Granular.h"
+#include "DSP/ToTape9.h"
 
 #include "gen/params_gen.h"
 
@@ -175,6 +176,8 @@ public:
         delay.prepare    (sampleRate, 2.5);
         reverb.prepare   (sampleRate);
         granular.prepare (sampleRate, 4.0);
+        tape.prepare     (sampleRate);
+        tapeWasEnabled = false;
 
         // 4x -> 2x: the audio band is far below the fold-over point, so a
         // short filter is enough. 2x -> 1x does the steep work.
@@ -229,6 +232,8 @@ public:
         delay.reset();
         reverb.reset();
         granular.reset();
+        tape.reset();
+        tapeWasEnabled = false;
     }
 
     void setPitchBend (float normalised) noexcept      // -1 .. +1
@@ -522,6 +527,23 @@ private:
         granular.setFeedback   (params[P_granular_feedback]);
         const double granMix = params[P_granular_mix];
 
+        const bool tapeOn = params[P_tape_enable] > 0.5f;
+        if (tapeOn && ! tapeWasEnabled)
+            tape.reset();
+        tapeWasEnabled = tapeOn;
+        if (tapeOn)
+        {
+            tape.setParameters (params[P_tape_input],
+                                params[P_tape_tilt],
+                                params[P_tape_shape],
+                                params[P_tape_flutter],
+                                params[P_tape_flut_speed],
+                                params[P_tape_bias],
+                                params[P_tape_head_bump],
+                                params[P_tape_head_freq],
+                                params[P_tape_output]);
+        }
+
         for (int i = 0; i < n; ++i)
         {
             // WebAssembly has no flush-to-zero mode (the native build relies
@@ -544,8 +566,12 @@ private:
             double grL = 0.0, grR = 0.0;
             granular.processSample (afterRevL, afterRevR, grL, grR);
 
-            L[i] = static_cast<float> (afterRevL + granMix * grL);
-            R[i] = static_cast<float> (afterRevR + granMix * grR);
+            double outL = afterRevL + granMix * grL;
+            double outR = afterRevR + granMix * grR;
+            if (tapeOn) tape.processSample (outL, outR);
+
+            L[i] = static_cast<float> (outL);
+            R[i] = static_cast<float> (outR);
         }
     }
 
@@ -567,6 +593,8 @@ private:
     ob8::dsp::StereoDelay   delay;
     ob8::dsp::FDNReverb     reverb;
     ob8::dsp::GranularDelay granular;
+    ob8::dsp::ToTape9       tape;
+    bool                    tapeWasEnabled = false;
 
     std::vector<float> mixBuffer;
     std::vector<float> lfoBuffer;

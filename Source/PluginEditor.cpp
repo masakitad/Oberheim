@@ -156,6 +156,18 @@ OB8Editor::OB8Editor (OB8Processor& p)
     grFeedback.reset (new OB8Knob (apvts, ParamID::granularFeedback, "FBK"));
     grMix     .reset (new OB8Knob (apvts, ParamID::granularMix,      "MIX"));
 
+    // Analog tape simulation (ToTape9)
+    tapeEnable   .reset (new OB8Toggle (apvts, ParamID::tapeEnable,    "ON"));
+    tapeInput    .reset (new OB8Knob   (apvts, ParamID::tapeInput,     "INPUT"));
+    tapeTilt     .reset (new OB8Knob   (apvts, ParamID::tapeTilt,      "TILT"));
+    tapeShape    .reset (new OB8Knob   (apvts, ParamID::tapeShape,     "SHAPE"));
+    tapeFlutter  .reset (new OB8Knob   (apvts, ParamID::tapeFlutter,   "FLUT"));
+    tapeFlutSpeed.reset (new OB8Knob   (apvts, ParamID::tapeFlutSpeed, "F SPD"));
+    tapeBias     .reset (new OB8Knob   (apvts, ParamID::tapeBias,      "BIAS"));
+    tapeHeadBump .reset (new OB8Knob   (apvts, ParamID::tapeHeadBump,  "BUMP"));
+    tapeHeadFreq .reset (new OB8Knob   (apvts, ParamID::tapeHeadFreq,  "H FRQ"));
+    tapeOutput   .reset (new OB8Knob   (apvts, ParamID::tapeOutput,    "OUT"));
+
     // Page 2
     envToVco1 .reset (new OB8Knob   (apvts, ParamID::envToVco1,   "FE -> V1"));
     envToVco2 .reset (new OB8Knob   (apvts, ParamID::envToVco2,   "FE -> V2"));
@@ -280,6 +292,13 @@ OB8Editor::OB8Editor (OB8Processor& p)
                             grPitch.get(), grSpread.get(), grFeedback.get(),
                             grMix.get() } });
 
+    // Section 16: ANALOG TAPE (ToTape9)
+    sections.push_back ({ "ANALOG TAPE (ToTape9)", {},
+                          { tapeEnable.get(), tapeInput.get(), tapeTilt.get(),
+                            tapeShape.get(), tapeFlutter.get(), tapeFlutSpeed.get(),
+                            tapeBias.get(), tapeHeadBump.get(), tapeHeadFreq.get(),
+                            tapeOutput.get() } });
+
     for (auto& s : sections)
         for (auto* c : s.children)
             addAndMakeVisible (c);
@@ -313,7 +332,7 @@ OB8Editor::OB8Editor (OB8Processor& p)
     // the aspect roughly at the designed proportions.
     setResizable (true, true);
     setResizeLimits (1180, 820, 1920, 1300);
-    setSize (1280, 920);
+    setSize (1280, 960);
 
     buildPaperTexture();
 
@@ -843,14 +862,15 @@ void OB8Editor::resized()
         return;
     }
 
-    // Allocate the four rows proportionally so the window resizes cleanly.
-    // Weights (30/24/26/20) keep the knob clusters legible while leaving
-    // a reasonable strip for the new FX row at the bottom of the panel.
+    // Allocate the five rows proportionally so the window resizes cleanly.
+    // Weights (25/20/23/16/16) keep the knob clusters legible across the
+    // synth panel and two FX rows (Delay/Reverb + Granular/Analog Tape).
     const int kInterRowGap = 6;
-    const int availH = bounds.getHeight() - 3 * kInterRowGap;
-    const int rowH1  = (availH * 30) / 100;
-    const int rowH2  = (availH * 24) / 100;
-    const int rowH3  = (availH * 26) / 100;
+    const int availH = bounds.getHeight() - 4 * kInterRowGap;
+    const int rowH1  = (availH * 25) / 100;
+    const int rowH2  = (availH * 20) / 100;
+    const int rowH3  = (availH * 23) / 100;
+    const int rowH4  = (availH * 16) / 100;
 
     // Flex-distribute a row across the given (sectionIndex, flex, cols) tuples
     // per handoff §7. Widths sum to exactly the row width (no leftover/overflow).
@@ -928,8 +948,9 @@ void OB8Editor::resized()
     auto patchSectionBounds = row3;
     sections[12].bounds = patchSectionBounds;
 
-    auto patchArea = patchSectionBounds.reduced (8, 24);
-    auto labelRow = patchArea.removeFromTop (16);
+    auto patchArea = patchSectionBounds.reduced (8, 6);
+    patchArea.removeFromTop (16); // clear section title strip
+    auto labelRow = patchArea.removeFromTop (15);
     bankLabel    .setBounds (labelRow.removeFromLeft (60));
     programLabel .setBounds (labelRow.removeFromLeft (140));
     patchNameLabel.setBounds (labelRow);
@@ -939,31 +960,36 @@ void OB8Editor::resized()
     programCombo .setBounds (comboRow.removeFromLeft (140).reduced (1));
     patchNameEdit.setBounds (comboRow.reduced (1));
 
-    patchArea.removeFromTop (8);
+    patchArea.removeFromTop (6);
 
-    auto btnRow1 = patchArea.removeFromTop (28);
+    const int btnRowH = juce::jmin (28, juce::jmax (18, (patchArea.getHeight() - 4) / 2));
+    auto btnRow1 = patchArea.removeFromTop (btnRowH);
     storeBtn .setBounds (btnRow1.removeFromLeft (btnRow1.getWidth() / 2).reduced (2));
     recallBtn.setBounds (btnRow1.reduced (2));
 
     patchArea.removeFromTop (4);
 
-    auto btnRow2 = patchArea.removeFromTop (28);
+    auto btnRow2 = patchArea.removeFromTop (btnRowH);
     saveBankBtn.setBounds (btnRow2.removeFromLeft (btnRow2.getWidth() / 2).reduced (2));
     loadBankBtn.setBounds (btnRow2.reduced (2));
 
     bounds.removeFromTop (kInterRowGap);
 
-    // Row 4: DELAY | REVERB | GRANULAR  (post-effects, three sections side-by-side)
-    auto row4 = bounds;
-    const int totalCols = 6 + 7 + 7;          // controls per section
-    const int row4w     = row4.getWidth() - 2 * 8;
-    const int wDelay    = row4w * 6 / totalCols;
-    const int wReverb   = row4w * 7 / totalCols;
-    layoutSection (sections[13], row4.removeFromLeft (wDelay),  6);
-    row4.removeFromLeft (8);
-    layoutSection (sections[14], row4.removeFromLeft (wReverb), 7);
-    row4.removeFromLeft (8);
-    layoutSection (sections[15], row4,                          7);
+    // Row 4: DELAY | REVERB
+    auto row4 = bounds.removeFromTop (rowH4);
+    layoutRow (row4, {
+        { 13, 6.0f, 6 },   // DELAY
+        { 14, 7.0f, 7 },   // REVERB
+    });
+
+    bounds.removeFromTop (kInterRowGap);
+
+    // Row 5: GRANULAR | ANALOG TAPE (ToTape9)
+    auto row5 = bounds;
+    layoutRow (row5, {
+        { 15,  7.0f,  7 }, // GRANULAR
+        { 16, 10.0f, 10 }, // ANALOG TAPE (ToTape9)
+    });
 }
 
 } // namespace ob8

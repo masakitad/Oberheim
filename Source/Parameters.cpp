@@ -179,6 +179,18 @@ APVTS::ParameterLayout createParameterLayout()
     layout.add (mkF (granularFeedback, "Granular Feedback", Range (0.0f, 0.9f),     0.45f));
     layout.add (mkF (granularMix,      "Granular Mix",      Range (0.0f, 1.0f),     0.0f));
 
+    // Analog tape simulation (Airwindows ToTape9)
+    layout.add (mkB (tapeEnable,    "Tape Enable",    false));
+    layout.add (mkF (tapeInput,     "Tape Input",     Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeTilt,      "Tape Tilt",      Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeShape,     "Tape Shape",     Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeFlutter,   "Tape Flutter",   Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeFlutSpeed, "Tape Flut Spd",  Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeBias,      "Tape Bias",      Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeHeadBump,  "Tape Head Bmp",  Range (0.0f, 1.0f),     0.5f));
+    layout.add (mkF (tapeHeadFreq,  "Tape Head Frq",  hzLog (25.0f, 200.0f), 68.75f, "Hz"));
+    layout.add (mkF (tapeOutput,    "Tape Output",    Range (0.0f, 1.0f),     0.5f));
+
     return layout;
 }
 

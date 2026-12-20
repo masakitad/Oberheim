@@ -86,6 +86,16 @@ enum ParamIndex : int
     P_granular_spread,
     P_granular_feedback,
     P_granular_mix,
+    P_tape_enable,
+    P_tape_input,
+    P_tape_tilt,
+    P_tape_shape,
+    P_tape_flutter,
+    P_tape_flut_speed,
+    P_tape_bias,
+    P_tape_head_bump,
+    P_tape_head_freq,
+    P_tape_output,
     kNumParams
 };
 
@@ -170,6 +180,16 @@ inline constexpr float kParamDefaults[kNumParams] = {
     0.8500000238418579f, // granular_spread
     0.44999998807907104f, // granular_feedback
     0.0f, // granular_mix
+    0.0f, // tape_enable
+    0.5f, // tape_input
+    0.5f, // tape_tilt
+    0.5f, // tape_shape
+    0.5f, // tape_flutter
+    0.5f, // tape_flut_speed
+    0.5f, // tape_bias
+    0.5f, // tape_head_bump
+    68.75f, // tape_head_freq
+    0.5f, // tape_output
 };
 
 } // namespace ob8web

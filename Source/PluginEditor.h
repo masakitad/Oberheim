@@ -124,6 +124,11 @@ private:
     // Granular delay
     std::unique_ptr<OB8Knob> grSize, grDensity, grScatter, grPitch, grSpread, grFeedback, grMix;
 
+    // Analog tape simulation (ToTape9)
+    std::unique_ptr<OB8Toggle> tapeEnable;
+    std::unique_ptr<OB8Knob>   tapeInput, tapeTilt, tapeShape, tapeFlutter, tapeFlutSpeed,
+                               tapeBias, tapeHeadBump, tapeHeadFreq, tapeOutput;
+
     // Keyboard octave shift UI
     juce::TextButton  octDownBtn { "<" }, octUpBtn { ">" };
     juce::Label       octaveLabel { {}, "C3" };

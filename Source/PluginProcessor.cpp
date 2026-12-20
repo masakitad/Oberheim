@@ -109,6 +109,8 @@ void OB8Processor::prepareToPlay (double sampleRate, int samplesPerBlock)
     delay.prepare    (sampleRate, 2.5);
     reverb.prepare   (sampleRate);
     granular.prepare (sampleRate, 4.0);
+    tape.prepare     (sampleRate);
+    tapeWasEnabled = false;
 
     const int osBlock = samplesPerBlock * (1 << oversampleFactor);
     mixBuffer.setSize        (1, osBlock, false, true, true);
@@ -122,6 +124,8 @@ void OB8Processor::releaseResources()
 {
     if (oversampler) oversampler->reset();
     for (auto& v : voices) v.reset();
+    tape.reset();
+    tapeWasEnabled = false;
 }
 
 bool OB8Processor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -565,6 +569,23 @@ void OB8Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
         granular.setFeedback   (get (ParamID::granularFeedback));
         const double granMixV  = get (ParamID::granularMix);
 
+        const bool tapeOn = get (ParamID::tapeEnable) > 0.5f;
+        if (tapeOn && ! tapeWasEnabled)
+            tape.reset();
+        tapeWasEnabled = tapeOn;
+        if (tapeOn)
+        {
+            tape.setParameters (get (ParamID::tapeInput),
+                                get (ParamID::tapeTilt),
+                                get (ParamID::tapeShape),
+                                get (ParamID::tapeFlutter),
+                                get (ParamID::tapeFlutSpeed),
+                                get (ParamID::tapeBias),
+                                get (ParamID::tapeHeadBump),
+                                get (ParamID::tapeHeadFreq),
+                                get (ParamID::tapeOutput));
+        }
+
         const int numCh = buffer.getNumChannels();
         const int n     = buffer.getNumSamples();
 
@@ -593,8 +614,12 @@ void OB8Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
                 double grL = 0.0, grR = 0.0;
                 granular.processSample (afterRevL, afterRevR, grL, grR);
 
-                L[i] = static_cast<float> (afterRevL + granMixV * grL);
-                R[i] = static_cast<float> (afterRevR + granMixV * grR);
+                double outL = afterRevL + granMixV * grL;
+                double outR = afterRevR + granMixV * grR;
+                if (tapeOn) tape.processSample (outL, outR);
+
+                L[i] = static_cast<float> (outL);
+                R[i] = static_cast<float> (outR);
             }
         }
         else if (numCh == 1)
@@ -612,7 +637,10 @@ void OB8Processor::processBlock (juce::AudioBuffer<float>& buffer, juce::MidiBuf
                 const double afterRev = afterDelay + reverbMixV * 0.5 * (rvbL + rvbR);
                 double grL = 0.0, grR = 0.0;
                 granular.processSample (afterRev, afterRev, grL, grR);
-                M[i] = static_cast<float> (afterRev + granMixV * 0.5 * (grL + grR));
+                double outL = afterRev + granMixV * 0.5 * (grL + grR);
+                double outR = outL;
+                if (tapeOn) tape.processSample (outL, outR);
+                M[i] = static_cast<float> (0.5 * (outL + outR));
             }
         }
     }

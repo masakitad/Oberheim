@@ -12,6 +12,7 @@
 #include "DSP/Delay.h"
 #include "DSP/Reverb.h"
 #include "DSP/Granular.h"
+#include "DSP/ToTape9.h"
 
 namespace ob8 {
 
@@ -101,6 +102,8 @@ private:
     dsp::StereoDelay   delay;
     dsp::FDNReverb     reverb;
     dsp::GranularDelay granular;
+    dsp::ToTape9       tape;
+    bool               tapeWasEnabled = false;
 
     // Simple-view macro-to-parameter bridge. Constructed after apvts.
     MacroBridge macros { apvts };
