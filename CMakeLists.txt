@@ -80,6 +80,7 @@ target_sources(OB8Native PRIVATE
     Source/DSP/Delay.h
     Source/DSP/Reverb.h
     Source/DSP/Granular.h
+    Source/DSP/ToTape9.h
     Source/GUI/OB8LookAndFeel.cpp
     Source/GUI/OB8LookAndFeel.h
     Source/GUI/OB8Knob.cpp

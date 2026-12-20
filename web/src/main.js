@@ -178,10 +178,17 @@ const BANDS = [
             knob('reverb_size', 'SIZE'), knob('reverb_decay', 'DECAY'), knob('reverb_damping', 'DAMP'),
             knob('reverb_predelay', 'PRE-DLY'), knob('reverb_modulation', 'MOD'),
             knob('reverb_width', 'WIDTH'), knob('reverb_mix', 'MIX')]],
+    ],
+    [
         ['GRANULAR', 7, [
             knob('granular_size', 'SIZE'), knob('granular_density', 'DENS'), knob('granular_scatter', 'SCAT'),
             knob('granular_pitch', 'PITCH'), knob('granular_spread', 'SPREAD'),
             knob('granular_feedback', 'FBK'), knob('granular_mix', 'MIX')]],
+        ['ANALOG TAPE · TOTAPE9', 10, [
+            toggle('tape_enable', 'ON'), knob('tape_input', 'INPUT'), knob('tape_tilt', 'TILT'),
+            knob('tape_shape', 'SHAPE'), knob('tape_flutter', 'FLUT'), knob('tape_flut_speed', 'F·SPD'),
+            knob('tape_bias', 'BIAS'), knob('tape_head_bump', 'BUMP'), knob('tape_head_freq', 'H·FRQ'),
+            knob('tape_output', 'OUT')]],
     ],
 ];
 

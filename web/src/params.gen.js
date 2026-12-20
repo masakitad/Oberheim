@@ -826,6 +826,104 @@ export const PARAMS = [
   "def": 0,
   "skew": 1,
   "unit": ""
+ },
+ {
+  "id": "tape_enable",
+  "label": "Tape Enable",
+  "type": "bool",
+  "min": 0,
+  "max": 1,
+  "def": 0
+ },
+ {
+  "id": "tape_input",
+  "label": "Tape Input",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_tilt",
+  "label": "Tape Tilt",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_shape",
+  "label": "Tape Shape",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_flutter",
+  "label": "Tape Flutter",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_flut_speed",
+  "label": "Tape Flut Spd",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_bias",
+  "label": "Tape Bias",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_head_bump",
+  "label": "Tape Head Bmp",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
+ },
+ {
+  "id": "tape_head_freq",
+  "label": "Tape Head Frq",
+  "type": "float",
+  "min": 25,
+  "max": 200,
+  "def": 68.75,
+  "skew": 0.5163284228544662,
+  "unit": "Hz"
+ },
+ {
+  "id": "tape_output",
+  "label": "Tape Output",
+  "type": "float",
+  "min": 0,
+  "max": 1,
+  "def": 0.5,
+  "skew": 1,
+  "unit": ""
  }
 ];
 

@@ -125,6 +125,18 @@ namespace ParamID
     static constexpr auto granularSpread   = "granular_spread";   // 0..1
     static constexpr auto granularFeedback = "granular_feedback"; // 0..0.9
     static constexpr auto granularMix      = "granular_mix";      // 0..1
+
+    // Analog tape simulation (Airwindows ToTape9, final master stage)
+    static constexpr auto tapeEnable    = "tape_enable";     // bool
+    static constexpr auto tapeInput     = "tape_input";      // 0..1 (0.5 = unity)
+    static constexpr auto tapeTilt      = "tape_tilt";       // 0..1 (Dubly tilt)
+    static constexpr auto tapeShape     = "tape_shape";      // 0..1 (Dubly shape)
+    static constexpr auto tapeFlutter   = "tape_flutter";    // 0..1
+    static constexpr auto tapeFlutSpeed = "tape_flut_speed"; // 0..1
+    static constexpr auto tapeBias      = "tape_bias";       // 0..1 (0.5 = neutral)
+    static constexpr auto tapeHeadBump  = "tape_head_bump";  // 0..1
+    static constexpr auto tapeHeadFreq  = "tape_head_freq";  // 25..200 Hz
+    static constexpr auto tapeOutput    = "tape_output";     // 0..1 (0.5 = unity)
 }
 
 juce::AudioProcessorValueTreeState::ParameterLayout createParameterLayout();
