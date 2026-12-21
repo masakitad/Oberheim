@@ -55,7 +55,8 @@ function writeSession() {
     saveTimer = 0;
     try {
         localStorage.setItem(SESSION_KEY, JSON.stringify({
-            params: store.snapshot(),
+            // Never the values a hand gesture is holding at this moment.
+            params: { ...store.snapshot(), ...sense.baseline() },
             currentBank: session.currentBank,
             currentProgram: session.currentProgram,
             patchName: session.patchName,
@@ -271,6 +272,7 @@ function recallPatch() {
     if (! slot.values) { flashStatus('empty slot'); return; }
     engine.allNotesOff();
     store.loadPatch(slot.values);
+    sense.patchLoaded();
     session.patchName = slot.name;
     nameInput.value = slot.name;
     saveSession();

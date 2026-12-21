@@ -38,6 +38,7 @@ export class Sense {
         this.onState = onState;
 
         this.active = false;
+        this.run = 0;                 // bumped by every start and stop; stale starts give up
         this.stream = null;
         this.landmarker = null;
         this.tracker = new GestureTracker();
@@ -116,6 +117,10 @@ export class Sense {
     async start() {
         if (this.active) return;
         this.active = true;
+        // A start that is stopped (and maybe restarted) while it waits for the
+        // camera or the model must not carry on: `current ()` tells it.
+        const run = ++this.run;
+        const current = () => this.active && run === this.run;
         this.element.dataset.on = '';
         this.onState('starting', 'starting…');
         this.setStatus('asking for the camera…');
@@ -126,15 +131,19 @@ export class Sense {
                 audio: false,
                 video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
             });
-            if (! this.active) { stream.getTracks().forEach((t) => t.stop()); return; }
+            if (! current()) { stream.getTracks().forEach((t) => t.stop()); return; }
             this.stream = stream;
             this.video.srcObject = stream;
             await this.video.play();
+            if (! current()) return;              // shutdown already released the stream
 
             this.setStatus('loading hand tracking…');
-            this.landmarker ??= await this.loadLandmarker();
-            if (! this.active) return;
+            this.loadingLandmarker ??= this.loadLandmarker();
+            this.landmarker = await this.loadingLandmarker;
+            if (! current()) return;
         } catch (error) {
+            if (! current()) return;              // e.g. play() interrupted by a stop
+            this.loadingLandmarker = null;        // let the next start retry the download
             console.error(error);
             const text = ERRORS[error?.name] ?? error?.message ?? 'camera failed';
             this.shutdown();
@@ -247,6 +256,19 @@ export class Sense {
         if (! on) this.restore(Object.keys(row.sense.apply(0)));
     }
 
+    /*  The store only reports changes, so a recalled patch whose value happens
+        to equal what a gesture had already written would go unnoticed. main.js
+        calls patchLoaded () after a recall: everything now in the store is the
+        patch, so all of it becomes the state to return to. */
+    patchLoaded() {
+        if (! this.saved) return;
+        for (const id of SENSE_PARAMS) this.saved[id] = this.store.get(id);
+        this.setSource(this.source);              // the recall released every note
+    }
+
+    /* The gesture-driven parameters as they would be with the camera off. */
+    baseline() { return this.saved ? { ...this.saved } : {}; }
+
     /* Put parameters back to what they were before the hands took over. */
     restore(ids) {
         if (! this.saved) return;
@@ -259,21 +281,20 @@ export class Sense {
     setSource(index) {
         this.source = index;
         this.sourceSelect.value = String(index);
-        this.silence();
+        this.stopNotes();
         if (! this.saved) return;                 // sounds only while the camera runs
         if (index === 1) {
             for (const note of CHORD) this.play(note, 0.6);
         } else if (index === 2) {
             this.arpStep = 0;
             const tick = () => {
-                this.silence();
+                this.release();
                 // Up through the chord, then back down.
                 const n = CHORD.length, i = this.arpStep++ % (2 * n - 2);
                 this.play(CHORD[i < n ? i : 2 * n - 2 - i] + 12, 0.7);
             };
             tick();
             this.arpTimer = setInterval(tick, ARP_STEP_MS);
-            return;
         }
     }
 
@@ -283,9 +304,8 @@ export class Sense {
         this.engine.noteOn(note, velocity);
     }
 
-    silence() {
-        clearInterval(this.arpTimer);
-        this.arpTimer = 0;
+    /* Let go of the notes that are sounding (the arpeggio keeps running). */
+    release() {
         for (const note of this.held) {
             this.keyboard.light(note, false);
             this.engine.noteOff(note);
@@ -293,10 +313,17 @@ export class Sense {
         this.held = [];
     }
 
+    stopNotes() {
+        clearInterval(this.arpTimer);
+        this.arpTimer = 0;
+        this.release();
+    }
+
     // ---- Stop -------------------------------------------------------------------
     shutdown() {
         this.active = false;
-        this.silence();
+        ++this.run;
+        this.stopNotes();
         this.restore(SENSE_PARAMS);
         this.saved = null;
         this.stream?.getTracks().forEach((track) => track.stop());
