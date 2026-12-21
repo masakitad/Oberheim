@@ -4,6 +4,7 @@ import { ParamStore, PARAMS } from './store.js';
 import { AudioEngine } from './audio.js';
 import { Keyboard } from './keyboard.js';
 import { MidiInput } from './midi.js';
+import { Sense } from './sense.js';
 import { el, knobUnit, choiceUnit, toggleUnit, waveUnit, selectFor, lineButton } from './controls.js';
 import { createFactoryBank, normaliseBank, bankToXml, bankFromXml,
          NUM_BANKS, PATCHES_PER_BANK } from './bank.js';
@@ -83,7 +84,11 @@ function saveBank() {
 }
 
 // Do not lose the last tweak when the page is closed inside the debounce.
-window.addEventListener('pagehide', () => { if (saveTimer) writeSession(); });
+// (`sense` is created further down; this only runs when the page goes away.)
+window.addEventListener('pagehide', () => {
+    if (sense.active) sense.stop();   // hand the gesture-driven knobs back first
+    if (saveTimer) writeSession();
+});
 
 // Another tab stored a patch or loaded a bank: adopt it.
 window.addEventListener('storage', (e) => {
@@ -310,6 +315,8 @@ fileInput.addEventListener('change', () => {
 // ---- Header -------------------------------------------------------------------
 const audioChip = el('button', { class: 'chip', type: 'button', onclick: () => engine.toggle() });
 const midiChip = el('button', { class: 'chip', type: 'button' });
+const senseChip = el('button', { class: 'chip', type: 'button',
+                                 title: 'Play the sound with your hands in front of the camera' });
 const voicesChip = el('div', { class: 'chip chip-static', 'aria-label': 'Active voices' });
 const voiceDots = Array.from({ length: 8 }, () => el('i'));
 voicesChip.append(el('span', { text: 'VOICES' }), el('span', { class: 'voice-dots' }, ...voiceDots));
@@ -340,7 +347,7 @@ function buildHeader() {
             el('div', { class: 'series', text: 'NO. 0427 · REV. C · WEB CUT' }),
             el('div', { class: 'tagline', text: 'eight-voice polyphonic · drafted at 1:1' })),
         el('div', { class: 'header-tools' },
-            voicesChip, audioChip, midiChip,
+            voicesChip, audioChip, midiChip, senseChip,
             el('button', { class: 'chip', type: 'button', text: 'PANIC', title: 'Silence everything',
                            onclick: () => { engine.panic(); keyboard.clearLights(); } }),
             el('label', { class: 'view-select' },
@@ -383,11 +390,18 @@ const midi = new MidiInput({
 });
 midiChip.addEventListener('click', () => midi.enable());
 
+const sense = new Sense({
+    engine, store, keyboard,
+    onState: (state, text) => setChip(senseChip, 'SENSE', state === 'off' ? 'camera off' : text, state === 'on'),
+});
+setChip(senseChip, 'SENSE', 'camera off', false);
+senseChip.addEventListener('click', () => sense.toggle());
+
 const sheet = document.getElementById('sheet');
 const full = el('div', { class: 'view-full' }, ...buildBands());
 const simple = el('div', { class: 'view-simple' }, buildMacros());
 sheet.append(
-    buildHeader(), full, simple, presetStrip,
+    buildHeader(), sense.element, full, simple, presetStrip,
     el('div', { class: 'kbd-band' }, keyboard.element),
     buildTitleBlock());
 
@@ -408,4 +422,4 @@ for (const type of ['pointerdown', 'pointerup', 'click', 'keydown'])
     window.addEventListener(type, () => engine.start(), { capture: true });
 
 // Debug / scripting handle (also used by the browser test).
-window.ob8 = { store, engine, session, keyboard, PARAMS };
+window.ob8 = { store, engine, session, keyboard, sense, PARAMS };

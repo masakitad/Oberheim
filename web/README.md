@@ -42,6 +42,30 @@ AudioWorklet は secure context 限定のため、公開時は HTTPS (localhost 
 
 ノブ操作: ドラッグで回す / `Shift` で微調整 / ダブルクリックで初期値 / ホイール・矢印キーも可。
 
+## SENSE (カメラで音を操る)
+
+ヘッダの `SENSE` チップを押すとカメラが起動し、手の動きで音色が変わる。
+ノブは通常のパラメータストア経由で動くので、パネル上でも追従して見える。
+
+| 動き | 変わるもの |
+|---|---|
+| 手をガッと広げる (指を開く) | ステレオディレイ (mix / feedback / cross) |
+| 手の高さ | フィルター カットオフ |
+| 親指と人差し指をつまむ | レゾナンス |
+| 両手を左右に離す | リバーブ (mix / decay / width) |
+| 手を振る・揺らす | LFO → フィルターの揺れ |
+
+- 各行の左のチェックで個別にオン / オフできる。オフにした項目とカメラ停止時は、
+  操作前の値に戻る (SENSE 中に手で回したノブやリコールしたパッチはその値が基準になる)。
+- `HANDS-FREE NOTES` を `DRONE` / `ARP` にすると、鍵盤を押さえなくても和音や
+  アルペジオが鳴り続ける (両手をカメラに使うため)。
+- **映像はブラウザ内で解析するだけで、送信も録画もしない。** ただし手の検出ライブラリ
+  (MediaPipe Tasks Vision `0.10.14`、jsDelivr) とモデル (`storage.googleapis.com`) を
+  初回のカメラ起動時にダウンロードする (合計約 17 MB)。
+- カメラは HTTPS か `localhost` でしか使えない (ブラウザの制約)。
+- しきい値と割り当ては `src/gesture.js` の `measureHand` / `SENSES` にまとまっている。
+  `node web/tools/test-gesture.mjs` でカメラなしに検証できる。
+
 ## 構成
 
 ```
@@ -59,11 +83,14 @@ web/
 │   ├── audio.js / worklet.js  AudioContext と AudioWorklet (wasm ホスト)
 │   ├── controls.js          ノブ / セレクタ / トグル / 波形プレビュー
 │   ├── keyboard.js / midi.js
+│   ├── gesture.js           手のランドマーク → 0..1 の感覚値 → パラメータ (純粋関数)
+│   ├── sense.js             SENSE: カメラ + 手の検出 + パネル
 │   ├── bank.js              パッチバンクと .ob8bank XML
 │   └── main.js              パネル組み立て
 └── tools/
     ├── gen-params.mjs       Source/Parameters.* と FactoryPresets.h をパース
-    └── test-engine.mjs      wasm のオフライン スモークテスト
+    ├── test-engine.mjs      wasm のオフライン スモークテスト
+    └── test-gesture.mjs     ジェスチャ変換のオフライン テスト
 ```
 
 ## ビルド
