@@ -295,6 +295,71 @@ input.field { background-image: none; padding-right: 8px; cursor: text; }
 .line-button:active { color: var(--accent); border-color: var(--accent); }
 .bank-status { min-height: 10px; font-size: 8.5px; letter-spacing: 0.06em; color: var(--accent); }
 
+/* ---- Sense (camera) view -------------------------------------------------------------- */
+.view-sense { display: none; border-bottom: 1px solid var(--hairline); }
+.view-sense[data-on] { display: flex; flex-wrap: wrap; }
+.sense-stage {
+    position: relative;
+    flex: 3 1 420px;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    max-height: 70vh;
+    overflow: hidden;
+    border-right: 1px solid var(--hair-fine);
+    background: rgba(26, 37, 56, 0.05);
+}
+/* Mirrored, so moving a hand to the right moves it right on screen; printed
+   onto the paper in ink rather than shown as a colour picture. */
+.sense-video, .sense-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scaleX(-1);
+}
+.sense-video { filter: grayscale(1) contrast(1.15); mix-blend-mode: multiply; opacity: 0.85; }
+.sense-status {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translateX(-50%);
+    padding: 4px 10px;
+    border: 1px solid var(--accent);
+    background: var(--paper);
+    color: var(--accent);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sense-stage:fullscreen { max-height: none; background: var(--paper); border: 0; }
+
+.sense-side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 10px; padding: 12px; min-width: 0; }
+.sense-row { display: flex; align-items: flex-start; gap: 9px; }
+.sense-toggle {
+    flex: none;
+    width: 14px;
+    height: 14px;
+    margin-top: 1px;
+    padding: 0;
+    border: 1px solid var(--knob-stroke);
+    background: transparent;
+}
+.sense-toggle.on { background: var(--accent); box-shadow: inset 0 0 0 2px var(--paper); }
+.sense-text { flex: 1; min-width: 0; }
+.sense-name { display: flex; flex-wrap: wrap; gap: 0 8px; font-size: 10px; letter-spacing: 0.18em; }
+.sense-name b { font-weight: 400; letter-spacing: 0.06em; color: var(--accent); }
+.sense-hint { margin-top: 2px; font-size: 9px; font-style: italic; letter-spacing: 0.06em; color: var(--ink-dim); }
+.sense-meter { height: 5px; margin-top: 5px; border: 1px solid var(--hairline); }
+.sense-meter i { display: block; width: 0; height: 100%; background: var(--accent); }
+.sense-source { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; font-size: 8.5px; letter-spacing: 0.14em; color: var(--ink-dim); }
+.sense-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.sense-note { margin: 0; font-size: 9px; font-style: italic; letter-spacing: 0.04em; line-height: 1.5; color: var(--ink-dim); }
+
 /* ---- Simple view --------------------------------------------------------------------- */
 .view-simple { display: none; border-bottom: 1px solid var(--hairline); }
 .sheet[data-view="simple"] .view-simple { display: block; }

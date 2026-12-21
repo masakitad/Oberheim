@@ -43,6 +43,9 @@ jobs:
       - name: Smoke-test ob8.wasm
         run: node web/tools/test-engine.mjs
 
+      - name: Check the camera gesture mapping
+        run: node web/tools/test-gesture.mjs
+
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3

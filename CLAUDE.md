@@ -244,6 +244,7 @@ if (! ampEnv.isActive()) { active = false; currentMidiNote = -1; }
 - `Source/DSP/` のヘッダに JUCE 依存を足さない。足すなら `web/engine/shim/` にスタブが要る
 - `web/engine/ob8_engine.cpp` は `OB8Processor` (noteOn / voice stealing / snapshotParams / FX チェーン) の手書きポート。**Processor 側のロジックを変えたらこちらも合わせる**
 - 検証: `node web/tools/test-engine.mjs` (全プリセットのオフラインレンダ)
+- SENSE (カメラの手の動き → パラメータ) は Web 版だけの機能。割り当ては `web/src/gesture.js` の `SENSES`、カメラ処理は `web/src/sense.js`。**パラメータ ID を変えたら `SENSES` / `store.js` の `MACROS` も直す** (`node web/tools/test-gesture.mjs` が範囲外・存在しない ID を検出する)
 
 ---
 
